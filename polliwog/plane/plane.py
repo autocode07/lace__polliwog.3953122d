@@ -28,45 +28,6 @@ class Plane(object):
         return "<Plane of {} through {}>".format(self.normal, self.reference_point)
 
     @classmethod
-    def from_points(cls, p1, p2, p3):
-        """
-        If the points are oriented in a counterclockwise direction, the plane's
-        normal extends towards you.
-
-        """
-        vg.shape.check(locals(), "p1", (3,))
-        vg.shape.check(locals(), "p2", (3,))
-        vg.shape.check(locals(), "p3", (3,))
-        points = np.array([p1, p2, p3])
-        return cls(
-            point_on_plane=p1, unit_normal=functions.plane_normal_from_points(points)
-        )
-
-    @classmethod
-    def from_points_and_vector(cls, p1, p2, vector):
-        """
-        Compute a plane which contains two given points and the given
-        vector. Its reference point will be p1.
-
-        For example, to find the vertical plane that passes through
-        two landmarks:
-
-            from_points_and_normal(p1, p2, vector)
-
-        Another way to think about this: identify the plane to which
-        your result plane should be perpendicular, and specify vector
-        as its normal vector.
-
-        """
-        vg.shape.check(locals(), "p1", (3,))
-        vg.shape.check(locals(), "p2", (3,))
-        vg.shape.check(locals(), "vector", (3,))
-
-        normal = np.cross(p2 - p1, vector)
-
-        return cls(point_on_plane=p1, unit_normal=normal)
-
-    @classmethod
     def fit_from_points(cls, points):
         """
         Fits a plane whose normal is orthgonal to the first two principal axes
@@ -167,17 +128,6 @@ class Plane(object):
 
         return indices if ret_indices else points[indices]
 
-    def signed_distance(self, points):
-        """
-        Returns the signed distances to the given points or the signed
-        distance to a single point.
-
-        Params:
-            - points:
-                V x 3 np.array
-        """
-        return functions.signed_distance_to_plane(points, self.equation)
-
     def distance(self, points):
         return np.absolute(self.signed_distance(points))
 
@@ -186,12 +136,6 @@ class Plane(object):
         Project a given point (or stack of points) to the plane.
         """
         return functions.project_point_to_plane(points, self.equation)
-
-    def polyline_xsection(self, polyline, ret_edge_indices=False):  # pragma: no cover
-        """
-        Deprecated.
-        """
-        return polyline.intersect_plane(self, ret_edge_indices=ret_edge_indices)
 
     def line_xsection(self, pt, ray):
         vg.shape.check(locals(), "pt", (3,))
@@ -209,15 +153,6 @@ class Plane(object):
         vg.shape.check(locals(), "a", (3,))
         vg.shape.check(locals(), "b", (3,))
         return self._line_segment_xsection(np.asarray(a).ravel(), np.asarray(b).ravel())
-
-    def _line_segment_xsection(self, a, b):
-        pt = self._line_xsection(a, b - a)
-        if pt is not None:
-            if any(np.logical_and(pt > a, pt > b)) or any(
-                np.logical_and(pt < a, pt < b)
-            ):
-                return None
-        return pt
 
     def line_xsections(self, pts, rays):
         k = vg.shape.check(locals(), "pts", (-1, 3))
