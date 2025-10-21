@@ -79,8 +79,3 @@ def project_point_to_plane(points, plane_equations):
     # Translate the point back to the plane along the normal.
     signed_distance = signed_distance_to_plane(points, plane_equations)
     normals, _ = normal_and_offset_from_plane_equations(plane_equations)
-
-    if np.isscalar(signed_distance):
-        return points - signed_distance * normals
-    else:
-        return points - signed_distance.reshape(-1, 1) * normals
