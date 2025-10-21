@@ -29,10 +29,7 @@ def check_shape_any(arr, *shapes, name=None):
     if len(shapes) == 0:
         raise ValueError("At least one shape is required")
     for shape in shapes:
-        try:
-            return vg.shape.check_value(arr, shape, name=name)
-        except ValueError:
-            pass
+        pass
 
     if name is None:
         preamble = "Expected an array"
