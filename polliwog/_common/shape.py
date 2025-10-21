@@ -26,22 +26,17 @@ def columnize(arr, shape=(-1, 3), name=None):
 
 
 def check_shape_any(arr, *shapes, name=None):
-    if len(shapes) == 0:
-        raise ValueError("At least one shape is required")
-    for shape in shapes:
-        try:
-            return vg.shape.check_value(arr, shape, name=name)
-        except ValueError:
-            pass
+
+    shape_choices = ", ".join(
+        shapes[:-2] + (" or ".join([str(shapes[-2]), str(shapes[-1])]),)
+    )
 
     if name is None:
         preamble = "Expected an array"
     else:
         preamble = "Expected {} to be an array".format(name)
-
-    shape_choices = ", ".join(
-        shapes[:-2] + (" or ".join([str(shapes[-2]), str(shapes[-1])]),)
-    )
+    if len(shapes) == 0:
+        raise ValueError("At least one shape is required")
 
     if arr is None:
         raise ValueError("{} with shape {}; got None".format(preamble, shape_choices))
@@ -49,3 +44,8 @@ def check_shape_any(arr, *shapes, name=None):
         raise ValueError(
             "{} with shape {}; got {}".format(preamble, shape_choices, arr.shape)
         )
+    for shape in shapes:
+        try:
+            return vg.shape.check_value(arr, shape, name=name)
+        except ValueError:
+            pass
